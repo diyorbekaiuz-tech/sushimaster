@@ -158,22 +158,27 @@ export async function syncToSupabase(state: MenuState) {
     const catIdsToDelete = existingCats?.map(c => c.id).filter(id => !state.categories.find(c => c.id === id)) || [];
 
     if (prodIdsToDelete.length > 0) {
-      await supabase.from('products').delete().in('id', prodIdsToDelete);
+      const { error } = await supabase.from('products').delete().in('id', prodIdsToDelete);
+      if (error) throw error;
     }
     
     if (dbCategories.length > 0) {
-      await supabase.from('categories').upsert(dbCategories);
+      const { error } = await supabase.from('categories').upsert(dbCategories);
+      if (error) throw error;
     }
     
     if (dbProducts.length > 0) {
-      await supabase.from('products').upsert(dbProducts);
+      const { error } = await supabase.from('products').upsert(dbProducts);
+      if (error) throw error;
     }
     
     if (catIdsToDelete.length > 0) {
-      await supabase.from('categories').delete().in('id', catIdsToDelete);
+      const { error } = await supabase.from('categories').delete().in('id', catIdsToDelete);
+      if (error) throw error;
     }
 
-    await supabase.from('settings').upsert([{ id: 'brand', data: state.brand }]);
+    const { error: setErr } = await supabase.from('settings').upsert([{ id: 'brand', data: state.brand }]);
+    if (setErr) throw setErr;
 
     return true;
   } catch (error) {

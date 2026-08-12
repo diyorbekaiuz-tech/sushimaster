@@ -8,12 +8,12 @@ export const brand = {
   logo: "/sushi/logo.jpg",
   texture: "/sushi/texture.jpg",
   name: "Sushi Master",
-  tagline: "Yangi va mazali sushi — har kuni tayyorlanadi",
-  address: "Termiz shahri, Uzbekistan",
-  phone: "+998 90 000 00 00",
-  hours: "Har kuni: 10:00 — 23:00",
-  instagram: "https://instagram.com/",
-  telegram: "https://t.me/",
+  tagline: "🎎 - mazzali sushi har doim siz uchun 🍤🍱",
+  address: "Termiz shahri (🛵 Yetkazib berish bor 📦)",
+  phone: "+998 93 220 99 44",
+  hours: "Har kuni: 10:15 dan 03:45 gacha",
+  instagram: "https://instagram.com/sushi_master.n1",
+  telegram: "https://t.me/+998932209944",
 };
 
 export type CategoryId = "setlar" | "rollar" | "sushi";
