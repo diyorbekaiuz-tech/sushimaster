@@ -15,6 +15,7 @@ import {
   useMenu,
   resetMenu,
   slugify,
+  syncToSupabase,
   type AdminProduct,
   type MenuState,
 } from "@/lib/menuStore";
@@ -49,6 +50,7 @@ function AdminPage() {
   const [tab, setTab] = useState<"mahsulot" | "bolim" | "malumot">("mahsulot");
   const [filterCat, setFilterCat] = useState<string>("all");
   const [confirmDel, setConfirmDel] = useState<AdminProduct | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const set = (patch: Partial<MenuState>) => update({ ...state, ...patch });
 
@@ -383,9 +385,28 @@ function AdminPage() {
         </div>
       )}
 
-      <p className="mt-8 flex items-center gap-2 text-xs text-muted-foreground">
-        <Save className="h-3.5 w-3.5" /> O'zgarishlar avtomatik saqlanadi (shu qurilma brauzerida).
-      </p>
+      <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center">
+        <h3 className="font-bold text-lg">O'zgarishlarni tarmoqqa saqlash</h3>
+        <p className="text-sm text-muted-foreground mb-2">
+          Hozircha kiritgan o'zgarishlaringiz faqat sizga ko'rinadi. Ularni barcha mijozlarga ko'rsatish uchun "Serverga saqlash" tugmasini bosing.
+        </p>
+        <button
+          onClick={async () => {
+            setIsSaving(true);
+            const success = await syncToSupabase(state);
+            setIsSaving(false);
+            if (success) {
+              alert("Barcha o'zgarishlar tarmoqqa saqlandi va endi hammaga ko'rinadi!");
+            } else {
+              alert("Saqlashda xatolik yuz berdi!");
+            }
+          }}
+          disabled={isSaving}
+          className={`${btn} bg-primary text-primary-foreground px-6 py-3 text-sm shadow-lg ${isSaving ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'} transition-all`}
+        >
+          {isSaving ? "Saqlanmoqda..." : <><Save className="h-4 w-4" /> Serverga saqlash</>}
+        </button>
+      </div>
 
       {confirmDel && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4">

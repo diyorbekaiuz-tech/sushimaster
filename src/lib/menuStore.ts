@@ -62,18 +62,20 @@ export function useMenu() {
 
     async function fetchFromSupabase() {
       try {
-        const [catRes, prodRes] = await Promise.all([
+        const [catRes, prodRes, setRes] = await Promise.all([
           supabase.from('categories').select('*'),
-          supabase.from('products').select('*')
+          supabase.from('products').select('*'),
+          supabase.from('settings').select('*').eq('id', 'brand').maybeSingle()
         ]);
 
         if (catRes.error) throw catRes.error;
         if (prodRes.error) throw prodRes.error;
 
-        if (catRes.data && prodRes.data && catRes.data.length > 0 && mounted) {
+        if (catRes.data && prodRes.data && mounted) {
           const fetchedCategories = catRes.data.map((c: any) => ({
             id: c.id,
-            label: c.name
+            label: c.name,
+            hidden: c.hidden ?? false
           }));
           const fetchedProducts = prodRes.data.map((p: any) => ({
             id: p.id,
@@ -82,13 +84,19 @@ export function useMenu() {
             price: p.price,
             qty: p.qty,
             category: p.category_id,
-            description: p.description
+            description: p.description,
+            hidden: p.hidden ?? false
           }));
 
+          let brandData = { ...baseBrand };
+          if (setRes.data && setRes.data.data) {
+            brandData = { ...brandData, ...setRes.data.data };
+          }
+
           const newState = {
-            brand: { ...baseBrand },
-            categories: fetchedCategories,
-            products: fetchedProducts,
+            brand: brandData,
+            categories: fetchedCategories.length > 0 ? fetchedCategories : fallbackCategories.map((c) => ({ id: c.id, label: c.label })),
+            products: fetchedProducts.length > 0 ? fetchedProducts : fallbackProducts.map((p) => ({ ...p })),
           };
           
           setState(newState);
@@ -127,3 +135,49 @@ export const slugify = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || `id-${Date.now()}`;
+
+export async function syncToSupabase(state: MenuState) {
+  try {
+    const dbCategories = state.categories.map(c => ({ id: c.id, name: c.label, hidden: c.hidden || false }));
+    const dbProducts = state.products.map(p => ({
+      id: p.id,
+      name: p.name,
+      description: '',
+      price: p.price,
+      image: p.image,
+      category_id: p.category,
+      qty: p.qty || '',
+      hidden: p.hidden || false
+    }));
+
+    // Find and delete removed products
+    const { data: existingProds } = await supabase.from('products').select('id');
+    const { data: existingCats } = await supabase.from('categories').select('id');
+    
+    const prodIdsToDelete = existingProds?.map(p => p.id).filter(id => !state.products.find(p => p.id === id)) || [];
+    const catIdsToDelete = existingCats?.map(c => c.id).filter(id => !state.categories.find(c => c.id === id)) || [];
+
+    if (prodIdsToDelete.length > 0) {
+      await supabase.from('products').delete().in('id', prodIdsToDelete);
+    }
+    
+    if (dbCategories.length > 0) {
+      await supabase.from('categories').upsert(dbCategories);
+    }
+    
+    if (dbProducts.length > 0) {
+      await supabase.from('products').upsert(dbProducts);
+    }
+    
+    if (catIdsToDelete.length > 0) {
+      await supabase.from('categories').delete().in('id', catIdsToDelete);
+    }
+
+    await supabase.from('settings').upsert([{ id: 'brand', data: state.brand }]);
+
+    return true;
+  } catch (error) {
+    console.error("Saqlashda xatolik:", error);
+    return false;
+  }
+}
