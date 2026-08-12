@@ -1,13 +1,13 @@
 import { r as __toESM } from "../_runtime.mjs";
-import { t as brand } from "./sushi-kjF9fn-k.mjs";
+import { t as brand } from "./sushi-B1nwqffb.mjs";
 import { n as require_jsx_runtime, r as require_react, t as QueryClientProvider } from "../_libs/react+tanstack__react-query.mjs";
 import { _ as Link, f as createRouter, g as createRootRouteWithContext, h as createFileRoute, l as Scripts, m as lazyRouteComponent, p as Outlet, u as HeadContent, y as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
 import { t as QueryClient } from "../_libs/tanstack__query-core.mjs";
 import { t as Toaster } from "../_libs/sonner.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-D0ClYAx1.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-BDcFtoPf.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
-var styles_default = "/assets/styles-Cao-u1yq.css";
+var styles_default = "/assets/styles-D42sgXBp.css";
 var Toaster$1 = ({ ...props }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {
 		className: "toaster group",
@@ -191,7 +191,7 @@ function RootComponent() {
 		]
 	});
 }
-var $$splitComponentImporter$1 = () => import("./routes-XocEPkAi.mjs");
+var $$splitComponentImporter$1 = () => import("./routes-DXaJvcLf.mjs");
 var Route$1 = createFileRoute("/")({
 	component: lazyRouteComponent($$splitComponentImporter$1, "component"),
 	head: () => ({
@@ -225,7 +225,7 @@ var Route$1 = createFileRoute("/")({
 		}]
 	})
 });
-var $$splitComponentImporter = () => import("./boshqaruv-DmK9P-Eb.mjs");
+var $$splitComponentImporter = () => import("./boshqaruv-BA1pbnFy.mjs");
 var Route = createFileRoute("/boshqaruv")({
 	component: lazyRouteComponent($$splitComponentImporter, "component"),
 	head: () => ({ meta: [

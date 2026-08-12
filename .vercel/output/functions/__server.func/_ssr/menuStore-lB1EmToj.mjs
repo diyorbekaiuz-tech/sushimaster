@@ -1,8 +1,8 @@
 import { r as __toESM } from "../_runtime.mjs";
-import { n as categories, r as products, t as brand } from "./sushi-kjF9fn-k.mjs";
+import { n as categories, r as products, t as brand } from "./sushi-B1nwqffb.mjs";
 import { r as require_react } from "../_libs/react+tanstack__react-query.mjs";
 import { t as createClient } from "../_libs/supabase__supabase-js.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/menuStore-B4rMrMZV.js
+//#region node_modules/.nitro/vite/services/ssr/assets/menuStore-lB1EmToj.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var supabase = createClient("https://kjlzpmufmmiyvkpmdype.supabase.co", "sb_publishable_eiYSdsohiSLCQkQ7eoNEUw_EJhIOECc");
 var KEY = "sushi-master-menu-v1";
@@ -52,13 +52,18 @@ function useMenu() {
 		let mounted = true;
 		async function fetchFromSupabase() {
 			try {
-				const [catRes, prodRes] = await Promise.all([supabase.from("categories").select("*"), supabase.from("products").select("*")]);
+				const [catRes, prodRes, setRes] = await Promise.all([
+					supabase.from("categories").select("*"),
+					supabase.from("products").select("*"),
+					supabase.from("settings").select("*").eq("id", "brand").maybeSingle()
+				]);
 				if (catRes.error) throw catRes.error;
 				if (prodRes.error) throw prodRes.error;
-				if (catRes.data && prodRes.data && catRes.data.length > 0 && mounted) {
+				if (catRes.data && prodRes.data && mounted) {
 					const fetchedCategories = catRes.data.map((c) => ({
 						id: c.id,
-						label: c.name
+						label: c.name,
+						hidden: c.hidden ?? false
 					}));
 					const fetchedProducts = prodRes.data.map((p) => ({
 						id: p.id,
@@ -67,12 +72,21 @@ function useMenu() {
 						price: p.price,
 						qty: p.qty,
 						category: p.category_id,
-						description: p.description
+						description: p.description,
+						hidden: p.hidden ?? false
 					}));
+					let brandData = { ...brand };
+					if (setRes.data && setRes.data.data) brandData = {
+						...brandData,
+						...setRes.data.data
+					};
 					const newState = {
-						brand: { ...brand },
-						categories: fetchedCategories,
-						products: fetchedProducts
+						brand: brandData,
+						categories: fetchedCategories.length > 0 ? fetchedCategories : categories.map((c) => ({
+							id: c.id,
+							label: c.label
+						})),
+						products: fetchedProducts.length > 0 ? fetchedProducts : products.map((p) => ({ ...p }))
 					};
 					setState(newState);
 					saveMenu(newState);
@@ -102,5 +116,53 @@ function useMenu() {
 		loading
 	};
 }
+async function syncToSupabase(state) {
+	try {
+		const dbCategories = state.categories.map((c) => ({
+			id: c.id,
+			name: c.label,
+			hidden: c.hidden || false
+		}));
+		const dbProducts = state.products.map((p) => ({
+			id: p.id,
+			name: p.name,
+			description: "",
+			price: p.price,
+			image: p.image,
+			category_id: p.category,
+			qty: p.qty || "",
+			hidden: p.hidden || false
+		}));
+		const { data: existingProds } = await supabase.from("products").select("id");
+		const { data: existingCats } = await supabase.from("categories").select("id");
+		const prodIdsToDelete = existingProds?.map((p) => p.id).filter((id) => !state.products.find((p) => p.id === id)) || [];
+		const catIdsToDelete = existingCats?.map((c) => c.id).filter((id) => !state.categories.find((c) => c.id === id)) || [];
+		if (prodIdsToDelete.length > 0) {
+			const { error } = await supabase.from("products").delete().in("id", prodIdsToDelete);
+			if (error) throw error;
+		}
+		if (dbCategories.length > 0) {
+			const { error } = await supabase.from("categories").upsert(dbCategories);
+			if (error) throw error;
+		}
+		if (dbProducts.length > 0) {
+			const { error } = await supabase.from("products").upsert(dbProducts);
+			if (error) throw error;
+		}
+		if (catIdsToDelete.length > 0) {
+			const { error } = await supabase.from("categories").delete().in("id", catIdsToDelete);
+			if (error) throw error;
+		}
+		const { error: setErr } = await supabase.from("settings").upsert([{
+			id: "brand",
+			data: state.brand
+		}]);
+		if (setErr) throw setErr;
+		return true;
+	} catch (error) {
+		console.error("Saqlashda xatolik:", error);
+		return false;
+	}
+}
 //#endregion
-export { useMenu as n, resetMenu as t };
+export { syncToSupabase as n, useMenu as r, resetMenu as t };

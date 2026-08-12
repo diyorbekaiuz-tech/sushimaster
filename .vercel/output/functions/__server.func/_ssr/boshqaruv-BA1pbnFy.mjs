@@ -1,8 +1,8 @@
 import { r as __toESM } from "../_runtime.mjs";
 import { n as require_jsx_runtime, r as require_react } from "../_libs/react+tanstack__react-query.mjs";
-import { n as useMenu, t as resetMenu } from "./menuStore-B4rMrMZV.mjs";
+import { n as syncToSupabase, r as useMenu, t as resetMenu } from "./menuStore-lB1EmToj.mjs";
 import { _ as ArrowDown, a as Save, f as Eye, h as ArrowUp, n as Trash2, o as RotateCcw, p as EyeOff, s as Plus, u as Lock } from "../_libs/lucide-react.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/boshqaruv-DmK9P-Eb.js
+//#region node_modules/.nitro/vite/services/ssr/assets/boshqaruv-BA1pbnFy.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var PASSWORD = "sushi2026";
@@ -16,6 +16,7 @@ function AdminPage() {
 	const [tab, setTab] = (0, import_react.useState)("mahsulot");
 	const [filterCat, setFilterCat] = (0, import_react.useState)("all");
 	const [confirmDel, setConfirmDel] = (0, import_react.useState)(null);
+	const [isSaving, setIsSaving] = (0, import_react.useState)(false);
 	const set = (patch) => update({
 		...state,
 		...patch
@@ -334,9 +335,30 @@ function AdminPage() {
 					children: "Bo'sh qoldirilgan havola yoki raqam saytda umuman ko'rsatilmaydi (ikonkasi bilan birga)."
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-				className: "mt-8 flex items-center gap-2 text-xs text-muted-foreground",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "h-3.5 w-3.5" }), " O'zgarishlar avtomatik saqlanadi (shu qurilma brauzerida)."]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-8 flex flex-col items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "font-bold text-lg",
+						children: "O'zgarishlarni tarmoqqa saqlash"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-sm text-muted-foreground mb-2",
+						children: "Hozircha kiritgan o'zgarishlaringiz faqat sizga ko'rinadi. Ularni barcha mijozlarga ko'rsatish uchun \"Serverga saqlash\" tugmasini bosing."
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						onClick: async () => {
+							setIsSaving(true);
+							const success = await syncToSupabase(state);
+							setIsSaving(false);
+							if (success) alert("Barcha o'zgarishlar tarmoqqa saqlandi va endi hammaga ko'rinadi!");
+							else alert("Saqlashda xatolik yuz berdi!");
+						},
+						disabled: isSaving,
+						className: `${btn} bg-primary text-primary-foreground px-6 py-3 text-sm shadow-lg ${isSaving ? "opacity-50 cursor-not-allowed" : "hover:scale-105"} transition-all`,
+						children: isSaving ? "Saqlanmoqda..." : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "h-4 w-4" }), " Serverga saqlash"] })
+					})
+				]
 			}),
 			confirmDel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "fixed inset-0 z-50 grid place-items-center bg-black/80 p-4",
